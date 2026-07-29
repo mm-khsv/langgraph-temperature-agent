@@ -14,7 +14,7 @@ state = {
 
     "result": "",
 
-    "history": []
+    "messages": []
 }
 
 result = graph.invoke(

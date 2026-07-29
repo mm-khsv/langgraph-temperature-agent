@@ -1,13 +1,14 @@
 from typing_extensions import TypedDict
 from typing import Optional
+from langchain_core.messages import BaseMessage
 
 class State(TypedDict):
 
     user_input: str
 
-    intent: Optional[str]  #chat or set Time
+    intent: Optional[str]
 
-    device: Optional[str] # fridge or freezer
+    device: Optional[str]
 
     temperature: Optional[float]
 
@@ -16,3 +17,5 @@ class State(TypedDict):
     result: str
 
     answer: list
+
+    messages: list[BaseMessage]

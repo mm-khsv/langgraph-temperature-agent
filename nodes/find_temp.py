@@ -6,24 +6,19 @@ from models import TempOutput
 
 from prompts import TEMP_PROMPT
 
+from langchain_core.messages import SystemMessage
+
 
 def find_temp_node(state: State):
+
+    messages = [SystemMessage(content=TEMP_PROMPT)] + state["messages"]
 
     structured_llm = llm.with_structured_output(
         TempOutput
     )
 
-    response = structured_llm.invoke(
+    response = structured_llm.invoke(messages)
 
-        [
-
-            ("system", TEMP_PROMPT),
-
-            ("human", state["user_input"])
-
-        ]
-
-    )
     state["device"] = response.device
 
     state["temperature"] = response.temperature

@@ -1,7 +1,9 @@
 
 from State import State
-from langchain_core.messages import SystemMessage, HumanMessage
+from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
 from llm import llm
+
+
 def response_node(state: State):
 
     messages = [
@@ -34,6 +36,7 @@ Result: {state["result"]}
 
     response = llm.invoke(messages)
 
-    return {
-        "answer": response.content
-    }
+    state["answer"] = response.content
+    state["messages"].append(AIMessage(content=response.content))
+
+    return state
