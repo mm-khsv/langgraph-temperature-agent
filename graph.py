@@ -65,7 +65,7 @@ builder.add_edge(
 )
 builder.add_edge(
     "chat",
-    "response"
+    END
 )
 builder.add_edge(
     "response",
