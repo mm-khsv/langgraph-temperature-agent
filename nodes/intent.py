@@ -10,15 +10,18 @@ from langchain_core.messages import SystemMessage, HumanMessage
 
 
 def intent_node(state: State):
+    human_message = HumanMessage(content=state["user_input"])
 
-    state["messages"].append(HumanMessage(content=state["user_input"]))
-
-    messages = [SystemMessage(content=INTENT_PROMPT)] + state["messages"]
+    messages = [
+        SystemMessage(content=INTENT_PROMPT),
+        human_message
+    ]
 
     structured_llm = llm.with_structured_output(IntentOutput)
 
     response = structured_llm.invoke(messages)
 
-    state["intent"] = response.intent
-
-    return state
+    return {
+        "messages": [human_message],
+        "intent": response.intent
+    }

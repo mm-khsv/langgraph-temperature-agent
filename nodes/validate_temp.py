@@ -1,7 +1,6 @@
 from State import State
 
 def validate_temp_node(state: State):
-
     temp = state["temperature"]
     device = state["device"]
 
