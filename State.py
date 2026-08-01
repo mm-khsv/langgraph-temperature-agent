@@ -1,6 +1,8 @@
 from typing_extensions import TypedDict
-from typing import Optional
+from typing import Optional ,Annotated
 from langchain_core.messages import BaseMessage
+from langgraph.graph.message import add_messages
+
 
 class State(TypedDict):
 
@@ -16,6 +18,6 @@ class State(TypedDict):
 
     result: str
 
-    answer: list
+    answer: str
 
-    messages: list[BaseMessage]
+    messages: Annotated[list[BaseMessage], add_messages]
