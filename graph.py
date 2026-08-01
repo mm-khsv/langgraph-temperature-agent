@@ -53,7 +53,11 @@ builder.add_edge(
 )
 builder.add_conditional_edges(
     "intent",
-    intent_router
+    intent_router,
+    {
+        "chat": "chat",
+        "find_temp": "find_temp",
+    },
 )
 builder.add_edge(
     "find_temp",
@@ -74,3 +78,5 @@ builder.add_edge(
 graph = builder.compile(
     checkpointer=memory
 )
+
+
