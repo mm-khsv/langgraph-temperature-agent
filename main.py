@@ -1,30 +1,38 @@
 from graph import graph
 
-state = {
+while True:
+    user = input("You: ")
 
-    "user_input": "set the freezer to -22",
+    if user == "exit":
+        break
 
-    "intent": None,
+    state = {
+        "user_input": user,
 
-    "device": None,
+        "intent": None,
 
-    "temperature": None,
+        "device": None,
 
-    "success": False,
+        "temperature": None,
 
-    "result": "",
+        "success": False,
 
-    "messages": []
-}
+        "result": ""
 
-result = graph.invoke(
-    state,
-    config={
-        "configurable": {
-            "thread_id": "test"
-        }
     }
-)
+    try:
 
+        result = graph.invoke(
+            state,
+            config={
+                "configurable":{
+                    "thread_id":"test"
+                }
+            }
+        )
 
-print(result["answer"])
+        print(result["answer"])
+
+    except Exception as e:
+
+        print("Error:", e)
