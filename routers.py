@@ -11,3 +11,10 @@ def intent_router(state: State):
 
     else:
         return "chat"
+
+def temperature_router(state: State):
+
+    if state["success"]:
+        return "set_temperature"
+
+    return "response"
