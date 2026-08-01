@@ -4,7 +4,10 @@ from State import State
 def intent_router(state: State):
 
     if state["intent"] == "chat":
-
         return "chat"
 
-    return "find_temp"
+    elif state["intent"] == "set_temp":
+        return "find_temp"
+
+    else:
+        return "chat"
