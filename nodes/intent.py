@@ -11,10 +11,10 @@ from langchain_core.messages import SystemMessage, HumanMessage
 
 def intent_node(state: State):
     human_message = HumanMessage(content=state["user_input"])
-
     messages = [
         SystemMessage(content=INTENT_PROMPT),
-        human_message
+        *state["messages"],
+        human_message,
     ]
 
     structured_llm = llm.with_structured_output(IntentOutput)
