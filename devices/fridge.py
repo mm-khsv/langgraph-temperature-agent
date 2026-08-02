@@ -3,7 +3,7 @@ class Fridge:
     def __init__(self):
 
         self.fridge_temperature = 4
-        self.freezer_temperature = -18
+        self.freezer_temperature = -22
 
 
     def set_temperature(self, device, temperature):
