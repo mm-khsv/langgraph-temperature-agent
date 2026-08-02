@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Literal,Optional
 from pydantic import BaseModel
 
 
@@ -9,6 +9,5 @@ class IntentOutput(BaseModel):
 
 class TempOutput(BaseModel):
 
-    device: Literal["fridge", "freezer"]
-
-    temperature: float
+    device: Literal["fridge", "freezer","Not Defined"]
+    temperature: Optional[float] = None

@@ -4,6 +4,13 @@ def validate_temp_node(state: State):
     temp = state["temperature"]
     device = state["device"]
 
+    if temp is None:
+
+        state["success"] = False
+        state["result"] = "temperature_missing"
+
+        return state
+    
     if device == "fridge":
 
         if 0 <= temp <= 7:
@@ -24,7 +31,7 @@ def validate_temp_node(state: State):
             state["success"] = False
             state["result"] = "freezer_temperature_out_of_range"
 
-    else:
+    elif device == "Not Defined":
         state["success"] = False
         state["result"] = "unknown_device"
 
