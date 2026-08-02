@@ -9,6 +9,9 @@ def intent_router(state: State):
     elif state["intent"] == "set_temp":
         return "find_temp"
 
+    elif state["intent"] == "get_temperature":
+        return "read_temperature"
+
     else:
         return "chat"
 

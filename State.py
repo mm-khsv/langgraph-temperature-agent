@@ -9,10 +9,16 @@ class State(TypedDict):
     user_input: str
 
     intent: Optional[str]
+    
+    operation: Optional[str]
 
     device: Optional[str]
 
     temperature: Optional[float]
+
+    current_fridge_temperature: Optional[float]
+
+    current_freezer_temperature: Optional[float]
 
     success: bool
 

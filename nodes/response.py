@@ -3,7 +3,7 @@ from State import State
 from llm import llm
 
 from prompts import RESPONSE_PROMPT
-
+from utils.response_context import build_response_context
 from langchain_core.messages import (
     SystemMessage,
     HumanMessage,
@@ -11,6 +11,7 @@ from langchain_core.messages import (
 )
 
 def response_node(state: State):
+    context = build_response_context(state)
 
     messages = [
 
@@ -18,19 +19,7 @@ def response_node(state: State):
 
         *state["messages"],
 
-        HumanMessage(
-            content=f"""
-Operation Result
-
-Device: {state["device"]}
-
-Temperature: {state["temperature"]}
-
-Success: {state["success"]}
-
-Result: {state["result"]}
-"""
-        )
+        HumanMessage(content=context),
     ]
 
     response = llm.invoke(messages)

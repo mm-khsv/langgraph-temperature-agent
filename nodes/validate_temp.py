@@ -3,6 +3,7 @@ from State import State
 def validate_temp_node(state: State):
     temp = state["temperature"]
     device = state["device"]
+    state["operation"] = "set_temperature"
 
     if temp is None:
 

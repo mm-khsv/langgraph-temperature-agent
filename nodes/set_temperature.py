@@ -9,8 +9,9 @@ def set_temperature_node(state: State):
         state["temperature"]
     )
     
-
     state["success"] = success
+    state["current_fridge_temperature"] = fridge.get_temperature("fridge")
+    state["current_freezer_temperature"] = fridge.get_temperature("freezer")
 
 
     if success:

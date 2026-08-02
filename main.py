@@ -11,9 +11,15 @@ while True:
 
         "intent": None,
 
+        "operation": None,
+
         "device": None,
 
         "temperature": None,
+        
+        "current_fridge_temperature": None,
+
+        "current_freezer_temperature": None,
 
         "success": False,
 

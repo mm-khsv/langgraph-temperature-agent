@@ -18,6 +18,8 @@ from nodes.response import response_node
 
 from nodes.set_temperature import set_temperature_node
 
+from nodes.read_temperature import read_temperature_node
+
 from routers import intent_router,temperature_router
 
 from langgraph.checkpoint.memory import InMemorySaver
@@ -49,7 +51,10 @@ builder.add_node(
     "chat",
     chat_node
 )
-
+builder.add_node(
+    "read_temperature",
+    read_temperature_node
+)
 builder.add_node(
     "response",
     response_node
@@ -58,13 +63,20 @@ builder.add_edge(
     START,
     "intent"
 )
+builder.add_edge(
+    "read_temperature",
+    "response"
+)
 builder.add_conditional_edges(
     "intent",
     intent_router,
     {
         "chat": "chat",
+
         "find_temp": "find_temp",
-    },
+
+        "read_temperature": "read_temperature"
+    }
 )
 builder.add_edge(
     "find_temp",
