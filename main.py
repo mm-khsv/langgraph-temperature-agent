@@ -1,4 +1,9 @@
-from graph import graph
+from graph import create_graph
+from langgraph.checkpoint.memory import InMemorySaver
+
+checkpointer = InMemorySaver()
+
+graph = create_graph(checkpointer)
 
 while True:
     user = input("You: ")
@@ -26,13 +31,14 @@ while True:
         "result": ""
 
     }
+
     try:
 
         result = graph.invoke(
             state,
             config={
-                "configurable":{
-                    "thread_id":"test"
+                "configurable": {
+                    "thread_id": "test"
                 }
             }
         )

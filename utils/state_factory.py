@@ -17,8 +17,6 @@ def create_initial_state(user_input: str) -> State:
 
         "result": "",
 
-        "answer": "",
-
-        "messages": []
+        "answer": ""
 
     }

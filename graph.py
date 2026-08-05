@@ -22,9 +22,7 @@ from nodes.read_temperature import read_temperature_node
 
 from routers import intent_router,temperature_router
 
-from langgraph.checkpoint.memory import InMemorySaver
 
-memory = InMemorySaver()
 
 builder = StateGraph(State)
 
@@ -104,8 +102,10 @@ builder.add_edge(
     "response",
     END
 )
-graph = builder.compile(
-    checkpointer=memory
-)
+def create_graph(checkpointer):
+
+    return builder.compile(
+        checkpointer=checkpointer
+    )
 
 
