@@ -22,6 +22,7 @@ from nodes.read_temperature import read_temperature_node
 
 from routers import intent_router,temperature_router
 
+from logger import logger
 
 
 builder = StateGraph(State)
@@ -103,7 +104,10 @@ builder.add_edge(
     END
 )
 def create_graph(checkpointer):
-
+    logger.log(
+        "Compiling LangGraph",
+        name="Graph"
+    )
     return builder.compile(
         checkpointer=checkpointer
     )

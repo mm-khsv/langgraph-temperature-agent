@@ -8,20 +8,38 @@ from prompts import INTENT_PROMPT
 
 from langchain_core.messages import SystemMessage, HumanMessage
 
+from logger import logger
 
 def intent_node(state: State):
-    human_message = HumanMessage(content=state["user_input"])
-    messages = [
-        SystemMessage(content=INTENT_PROMPT),
-        *state["messages"],
-        human_message,
-    ]
+    try:
+        human_message = HumanMessage(content=state["user_input"])
 
-    structured_llm = llm.with_structured_output(IntentOutput)
+        messages = [
+            SystemMessage(content=INTENT_PROMPT),
+            *state["messages"],
+            human_message,
+        ]
 
-    response = structured_llm.invoke(messages)
+        structured_llm = llm.with_structured_output(IntentOutput)
 
-    return {
-        "messages": [human_message],
-        "intent": response.intent
-    }
+        response = structured_llm.invoke(messages)
+
+        logger.log(
+            f"Intent detected: {response.intent}",
+            name="Intent"
+        )
+
+        return {
+            "messages": [human_message],
+            "intent": response.intent
+        }
+
+    except Exception as e:
+
+        logger.log(
+            f"Intent detection failed: {e}",
+            name="Intent",
+            level="error"
+        )
+
+        raise

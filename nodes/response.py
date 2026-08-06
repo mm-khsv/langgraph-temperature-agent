@@ -9,29 +9,44 @@ from langchain_core.messages import (
     HumanMessage,
     AIMessage
 )
+from logger import logger
 
 def response_node(state: State):
-    context = build_response_context(state)
+    try:
+        context = build_response_context(state)
 
-    messages = [
+        messages = [
 
-        SystemMessage(content=RESPONSE_PROMPT),
+            SystemMessage(content=RESPONSE_PROMPT),
 
-        *state["messages"],
+            *state["messages"],
 
-        HumanMessage(content=context),
-    ]
-
-    response = llm.invoke(messages)
-
-    return {
-
-        "answer": response.content,
-
-        "messages": [
-
-            AIMessage(content=response.content)
-
+            HumanMessage(content=context),
         ]
 
-    }
+        response = llm.invoke(messages)
+        logger.log(
+            "Final response generated",
+            name="Response"
+        )
+
+        return {
+
+            "answer": response.content,
+
+            "messages": [
+
+                AIMessage(content=response.content)
+
+            ]
+
+        }
+    except Exception as e:
+
+        logger.log(
+            f"Response generation failed: {e}",
+            name="Response",
+            level="error"
+        )
+
+        raise
