@@ -20,7 +20,10 @@ def find_temp_node(state: State):
         structured_llm = llm.with_structured_output(
             TempOutput
         )
-
+        logger.log(
+            "FindTemp: BEFORE LLM invoke",
+            name="FindTemp"
+        )
         response = structured_llm.invoke(messages)
         logger.log(
         f"Extracted device={response.device}, temperature={response.temperature}",
@@ -38,5 +41,5 @@ def find_temp_node(state: State):
             level="error"
         )
 
-    raise
+        raise
 

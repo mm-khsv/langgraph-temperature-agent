@@ -1,46 +1,12 @@
-from fastapi import FastAPI, Request, HTTPException
-from contextlib import asynccontextmanager
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+
 from logger import logger
-from graph import create_graph
-from utils.state_factory import create_initial_state
-from database.checkpointer import create_checkpointer
-
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    logger.log(
-        "Application startup",
-        name="API"
-    )
-    with create_checkpointer() as checkpointer:
-        logger.log(
-        "Checkpointer initialized",
-        name="API"
-        )
-        app.state.graph = create_graph(
-            checkpointer
-        )
-        logger.log(
-        "Graph created successfully",
-        name="API"
-        )
-        logger.log(
-        "API is ready to receive requests",
-        name="API"
-        )
-        yield
-
-        logger.log(
-            "Application shutdown",
-            name="API"
-        )
-
+from rabbitmq import publish_and_wait
 
 
 app = FastAPI(
-    title="Smart Refrigerator Agent",
-    lifespan=lifespan
+    title="Smart Refrigerator Agent"
 )
 
 
@@ -54,51 +20,84 @@ class UserRequest(BaseModel):
 
 @app.post("/chat")
 def chat(
-    request_data: UserRequest,
-    request: Request
+    request_data: UserRequest
 ):
+
     logger.log(
-    "New chat request received",
-    name="API"
+        "New chat request received",
+        name="API"
     )
-    state = create_initial_state(
-        request_data.message
-    )
+
+    message = {
+        "message": request_data.message,
+        "thread_id": request_data.thread_id
+    }
 
     try:
+
         logger.log(
-        f"Invoking graph (thread_id={request_data.thread_id})",
-        name="API"
+            f"Sending message to RabbitMQ "
+            f"(thread_id={request_data.thread_id})",
+            name="API"
         )
-        result = request.app.state.graph.invoke(
-            state,
-            config={
-                "configurable":{
-                    "thread_id": request_data.thread_id
-                }
-            }
+
+        result = publish_and_wait(
+            message
         )
 
         logger.log(
-        "Graph execution completed",
-        name="API"
+            "Response received from Worker",
+            name="API"
         )
-        logger.log(
-        "Response sent successfully",
-        name="API"
-        )
+
+        if isinstance(result, dict) and "error" in result:
+
+            raise HTTPException(
+                status_code=500,
+                detail=result["error"]
+            )
+
+        if not isinstance(result, dict) or "answer" not in result:
+
+            logger.log(
+                f"Invalid response received from Worker: {result}",
+                name="API",
+                level="error"
+            )
+
+            raise HTTPException(
+                status_code=500,
+                detail="Invalid response from agent"
+            )
+
         return {
             "answer": result["answer"]
         }
 
+    except TimeoutError:
+
+        logger.log(
+            "Worker response timeout",
+            name="API",
+            level="error"
+        )
+
+        raise HTTPException(
+            status_code=504,
+            detail="Agent processing timeout"
+        )
+
+    except HTTPException:
+
+        raise
 
     except Exception as e:
 
         logger.log(
-        f"Graph execution failed: {e}",
-        name="API",
-        level="error"
-        )   
+            f"RabbitMQ request failed: {e}",
+            name="API",
+            level="error"
+        )
 
         raise HTTPException(
             status_code=500,

@@ -1,26 +1,31 @@
 from State import State
 
-from devices.device_manager import fridge
-
 from logger import logger
+
+
 def read_temperature_node(state: State):
     try:
 
-        state["current_fridge_temperature"] = (
-            fridge.get_temperature("fridge")
-        )
+        fridge_temperature = state.get("current_fridge_temperature")
+        freezer_temperature = state.get("current_freezer_temperature")
 
-        state["current_freezer_temperature"] = (
-            fridge.get_temperature("freezer")
-        )
+        if fridge_temperature is None:
+            fridge_temperature = 4
+
+        if freezer_temperature is None:
+            freezer_temperature = -22
+
         logger.log(
-            f"Current temperatures: fridge={state['current_fridge_temperature']}, freezer={state['current_freezer_temperature']}",
+            f"Current temperatures: "
+            f"fridge={fridge_temperature}, "
+            f"freezer={freezer_temperature}",
             name="ReadTemp"
         )
 
         state["operation"] = "read_temperature"
 
         return state
+
     except Exception as e:
 
         logger.log(
@@ -29,4 +34,4 @@ def read_temperature_node(state: State):
             level="error"
         )
 
-    raise
+        raise

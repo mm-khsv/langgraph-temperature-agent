@@ -1,7 +1,7 @@
 services:
 
   api:
-    build: .
+    image: langgraph-temperature-agent-api:1.0.0
     container_name: fridge-agent
 
     ports:
@@ -10,9 +10,12 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
 
     env_file:
       - .env
+
     volumes:
       - ./logs:/app/logs
 
@@ -33,10 +36,46 @@ services:
       - postgres_data:/var/lib/postgresql/data
 
     healthcheck:
-        test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
-        interval: 5s
-        timeout: 5s
-        retries: 5
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: fridge-agent-rabbitmq
+
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+
+  worker:
+    image: langgraph-temperature-agent-api:1.0.0
+    container_name: fridge-agent-worker
+
+    command: ["python", "worker.py"]
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+    env_file:
+      - .env
+
 
 volumes:
   postgres_data:
