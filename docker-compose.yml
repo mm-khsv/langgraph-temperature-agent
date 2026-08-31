@@ -72,10 +72,26 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+      mongodb:
+        condition: service_started
+
 
     env_file:
       - .env
+  mongodb:
+    image: mongo:8
+    container_name: fridge-agent-mongodb
+    restart: unless-stopped
 
+    ports:
+      - "${MONGO_PORT}:27017"
 
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+
+    volumes:
+      - mongodb_data:/data/db
 volumes:
   postgres_data:
+  mongodb_data:

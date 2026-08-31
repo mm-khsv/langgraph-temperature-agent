@@ -22,6 +22,8 @@ class State(TypedDict):
 
     success: bool
 
+    error: str
+
     result: str
 
     answer: str

@@ -22,6 +22,7 @@ def set_temperature_node(state: State):
 
             state["success"] = False
             state["result"] = "Device not found"
+            state["error"] = f"Device not found: {device}"
 
             logger.log(
                 f"Failed to set temperature for device: {device}",
@@ -32,20 +33,23 @@ def set_temperature_node(state: State):
             return state
 
         state["success"] = True
+        state["error"] = ""
+
+        state["result"] = (
+            f"{device} temperature changed to {temperature}"
+        )
 
         logger.log(
             f"{device} temperature changed to {temperature}",
             name="SetTemp"
         )
 
-        state["result"] = (
-            f"{device} temperature "
-            f"changed to {temperature}"
-        )
-
         return state
 
     except Exception as e:
+
+        state["success"] = False
+        state["error"] = str(e)
 
         logger.log(
             f"Temperature update failed: {e}",
